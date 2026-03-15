@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VERGE | Premium Apparel</title>
+    <style>
+        :root {
+            --gold: #c5a059;
+            --black: #0a0a0a;
+            --white: #ffffff;
+            --gray: #f4f4f4;
+            --transition-speed: 0.5s;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            margin: 0;
+            background-color: var(--white);
+            color: var(--black);
+            overflow-x: hidden;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 5%;
+            background: var(--black);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            height: 70px;
+        }
+
+        .logo-container img { height: 60px; cursor: pointer; transition: 0.3s; }
+        .logo-container img:hover { transform: scale(1.05); }
+
+        .nav-right { display: flex; align-items: center; gap: 30px; }
+
+        .nav-link {
+            text-decoration: none;
+            color: white;
+            font-size: 11px;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .nav-link:hover { color: var(--gold); }
+
+        .cart-icon-container { position: relative; cursor: pointer; }
+        .cart-svg { width: 22px; height: 22px; fill: white; transition: 0.3s; }
+        .cart-icon-container:hover .cart-svg { fill: var(--gold); }
+
+        #cart-count {
+            position: absolute; top: -8px; right: -10px;
+            background: var(--gold); color: black;
+            font-size: 10px; font-weight: bold;
+            border-radius: 50%; padding: 2px 5px;
+        }
+
+        /* --- PAGE TRANSITIONS & MANAGEMENT --- */
+        .page { 
+            display: none; 
+            min-height: 90vh; 
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        .active-page { 
+            display: block; 
+            animation: fadeInUp var(--transition-speed) forwards;
+        }
+
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- CONTENT STYLING --- */
+        .hero-video-container {
+            position: relative; height: 85vh; width: 100%;
+            overflow: hidden; display: flex;
+            justify-content: center; align-items: center;
+            background: #000;
+        }
+
+        #bg-video {
+            position: absolute; top: 50%; left: 50%;
+            min-width: 100%; min-height: 100%;
+            transform: translate(-50%, -50%); opacity: 0.6;
+        }
+
+        .hero-overlay { position: relative; z-index: 1; text-align: center; color: white; }
+        .hero-overlay h1 { font-size: 4rem; letter-spacing: 20px; margin: 0; }
+
+        .brand-story { padding: 100px 15%; text-align: center; }
+        .brand-story h2 { font-size: 1.8rem; letter-spacing: 10px; margin-bottom: 30px; }
+        .brand-story p { line-height: 2; font-size: 1rem; color: #444; max-width: 700px; margin: 0 auto; }
+
+        .container { padding: 80px 5%; }
+
+        /* --- SINGLE PRODUCT T-SHIRTS PAGE --- */
+        .product-grid { display: flex; justify-content: center; }
+
+        .product-card {
+            background: var(--gray);
+            padding: 30px;
+            text-align: center;
+            width: 350px;
+            position: relative;
+            overflow: hidden; /* Important for hover reveal */
+        }
+
+        .product-img-display {
+            width: 100%; height: 450px;
+            background: #ddd;
+            margin-bottom: 20px;
+            object-fit: cover;
+        }
+
+        .product-title { font-size: 1.1rem; letter-spacing: 1px; margin-bottom: 10px; color: #333; }
+        .price { color: var(--gold); font-weight: bold; font-size: 1.2rem; }
+
+        /* Hover Options Overlay */
+        .hover-options {
+            position: absolute;
+            bottom: -100px; /* Hidden initially */
+            left: 0; width: 100%;
+            background: rgba(10, 10, 10, 0.95);
+            display: flex; flex-direction: column;
+            gap: 15px; padding: 20px 0;
+            transition: 0.4s ease;
+        }
+
+        .product-card:hover .hover-options {
+            bottom: 0; /* Slide up on hover */
+        }
+
+        .hover-btn {
+            background: none;
+            color: white;
+            border: 1px solid white;
+            padding: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 2px;
+            width: 80%; margin: 0 auto;
+            transition: 0.3s;
+        }
+        .hover-btn:hover { background: white; color: black; }
+        .add-cart-btn { background: var(--gold); border: none; color: black; }
+        .add-cart-btn:hover { background: #b08d4a; color: black; }
+
+        /* --- PRODUCT DETAIL PAGE (PDP) --- */
+        .pdp-container {
+            display: flex; gap: 50px;
+            margin-top: 50px; align-items: flex-start;
+        }
+
+        /* Image Slider */
+        .slider-wrapper {
+            flex: 1; position: relative;
+            width: 100%; max-width: 600px;
+            height: 700px; overflow: hidden;
+        }
+
+        .slider-images {
+            display: flex; width: 300%; /* (100% * 3 images) */
+            height: 100%; transition: transform 0.8s ease-in-out;
+        }
+
+        .slider-img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+
+        /* Navigation Arrows */
+        .slider-arrow {
+            position: absolute; top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.7);
+            color: black; border: none;
+            font-size: 2rem; padding: 10px;
+            cursor: pointer; z-index: 10;
+        }
+        .slider-arrow:hover { background: rgba(255, 255, 255, 1); }
+        .arrow-left { left: 10px; }
+        .arrow-right { right: 10px; }
+
+        /* Product Details Text */
+        .pdp-details { flex: 1; padding: 20px; }
+        .pdp-title { font-size: 1.5rem; letter-spacing: 2px; margin-bottom: 20px; text-transform: uppercase; }
+        .pdp-price { font-size: 1.8rem; color: var(--gold); font-weight: bold; margin-bottom: 30px; }
+
+        .pdp-specs {
+            list-style: none; padding: 0;
+            margin-top: 30px; border-top: 1px solid #eee;
+            padding-top: 30px;
+        }
+        .pdp-specs li {
+            font-size: 1rem; color: #555;
+            line-height: 1.8; margin-bottom: 15px;
+            padding-left: 20px; position: relative;
+        }
+        /* Custom Pointers */
+        .pdp-specs li::before {
+            content: "→"; color: var(--gold);
+            position: absolute; left: 0;
+        }
+
+        /* --- Cart & Checkout --- */
+        .cart-table { width: 100%; border-collapse: collapse; margin-top: 30px; }
+        .cart-table th { text-align: left; border-bottom: 1px solid black; padding: 15px; font-size: 12px; letter-spacing: 1px; }
+        .cart-table td { padding: 25px 15px; border-bottom: 1px solid #eee; }
+
+        .checkout-form { max-width: 450px; margin: 0 auto; background: var(--gray); padding: 50px; }
+        input, textarea { width: 100%; padding: 18px; margin: 12px 0; border: 1px solid #ddd; background: white; font-size: 14px; font-family: inherit;}
+        textarea { resize: vertical; height: 100px; }
+
+        footer { background: #000; color: #444; text-align: center; padding: 60px; font-size: 10px; letter-spacing: 2px; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo-container" onclick="showPage('home-page')">
+            <img src="VERGE logo.png" alt="VERGE">
+        </div>
+        
+        <div class="nav-right">
+            <span class="nav-link" onclick="showPage('tshirts-page')">T-Shirts</span>
+            <div class="cart-icon-container" onclick="showPage('cart-page')">
+                <svg class="cart-svg" viewBox="0 0 24 24">
+                    <path d="M17.5,6h-2.5c0-1.657-1.343-3-3-3s-3,1.343-3,3h-2.5c-1.104,0-2,0.896-2,2v11c0,1.104,0.896,2,2,2h13c1.104,0,2-0.896,2-2V8C19.5,6.896,18.604,6,17.5,6z M12,5c0.552,0,1,0.448,1,1h-2C11,5.448,11.448,5,12,5z M17.5,19h-11V8h2.5v2h1v-2h3v2h1v-2h2.5V19z"/>
+                </svg>
+                <span id="cart-count">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <div id="home-page" class="page active-page">
+        <section class="hero-video-container">
+            <video autoplay muted loop playsinline id="bg-video">
+                <source src="VERGE ad.mp4" type="video/mp4">
+            </video>
+            <div class="hero-overlay">
+                <h1>VERGE</h1>
+                <p>ESTABLISHED 2026</p>
+                <button class="hover-btn" style="margin-top: 30px; background: white; color: black; width:auto; padding: 15px 40px;" onclick="showPage('tshirts-page')">Explore Shop</button>
+            </div>
+        </section>
+
+        <section class="brand-story">
+            <h2>THE PHILOSOPHY</h2>
+            <p>
+                Verge is built on the intersection of modern luxury and raw authenticity. 
+                Our garments are designed for those who navigate the edge of culture, 
+                blending premium textiles with a minimalist aesthetic that stands the test of time.
+                <br><br>
+                Every stitch is a commitment to quality. Every silhouette is a statement of intent.
+            </p>
+        </section>
+    </div>
+
+    <div id="tshirts-page" class="page">
+        <section class="container">
+            <h2 style="text-align:center; letter-spacing: 10px; margin-bottom: 60px;">THE COLLECTION</h2>
+            <div class="product-grid">
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800" class="product-img-display" alt="Signature Tee Front">
+                    
+                    <h3 class="product-title">Black oversized heavyweight dropshoulder tshirt | Trust your instinct</h3>
+                    <p class="price">$110.00</p>
+                    
+                    <div class="hover-options">
+                        <button class="hover-btn add-cart-btn" onclick="addToCart('Signature Star Tee', 110)">Add to Cart</button>
+                        <button class="hover-btn" onclick="showPage('pdp-page')">Know More</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="pdp-page" class="page">
+        <section class="container">
+            <div class="pdp-container">
+                
+                <div class="slider-wrapper">
+                    <button class="slider-arrow arrow-left" onclick="moveSlider(-1)">&#10094;</button>
+                    <button class="slider-arrow arrow-right" onclick="moveSlider(1)">&#10095;</button>
+                    
+                    <div class="slider-images" id="slider-images">
+                        <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800" class="slider-img" alt="Tee View 1">
+                        <img src="https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=800" class="slider-img" alt="Tee View 2">
+                        <img src="https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=800" class="slider-img" alt="Tee View 3">
+                    </div>
+                </div>
+
+                <div class="pdp-details">
+                    <h2 class="pdp-title">Signature "Instinct" Tee</h2>
+                    <p class="pdp-price">$110.00</p>
+                    <button class="btn" style="width: 100%; font-size: 12px; letter-spacing: 4px;" onclick="addToCart('Signature Star Tee', 110)">Add to Bag</button>
+                    
+                    <ul class="pdp-specs">
+                        <li>Premium French Terry Fabric</li>
+                        <li>240GSM and Biowash</li>
+                        <li>Premium Minimalist Design</li>
+                        <li>Heavyweight Dropshoulder Tshirt</li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+    <div id="cart-page" class="page">
+        <section class="container">
+            <h2 style="text-align:center; letter-spacing: 5px;">SHOPPING BAG</h2>
+            <div style="max-width: 800px; margin: 0 auto;">
+                <table class="cart-table">
+                    <thead>
+                        <tr><th>ITEM</th><th>PRICE</th></tr>
+                    </thead>
+                    <tbody id="cart-items-list"></tbody>
+                </table>
+                <div style="text-align: right; margin-top: 50px;">
+                    <h3 style="letter-spacing: 2px;">TOTAL: $<span id="cart-total">0</span></h3>
+                    <button class="btn" style="background: var(--gold); color: black;" onclick="showPage('pay-page')">Proceed to Pay</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="pay-page" class="page">
+        <section class="container">
+            <h2 style="text-align:center; letter-spacing: 5px;">SECURE CHECKOUT</h2>
+            <div class="checkout-form">
+                <form onsubmit="sendWhatsAppOrder(); return false;">
+                    <h4 style="letter-spacing: 2px; border-bottom: 1px solid #ddd; padding-bottom: 10px;">SHIPPING DETAILS</h4>
+                    <input type="text" id="cust-name" placeholder="Full Name" required>
+                    <input type="text" id="cust-phone" placeholder="Contact Number (for delivery)" required>
+                    <textarea id="cust-address" placeholder="Complete Shipping Address" required></textarea>
+                    
+                    <h4 style="margin-top:40px; letter-spacing: 2px; border-bottom: 1px solid #ddd; padding-bottom: 10px;">PAYMENT METHOD</h4>
+                    <p style="font-size: 11px; background: #fff; padding: 20px; border: 1px solid #eee; margin: 15px 0;">
+                        Orders are confirmed via WhatsApp. Payment is processed via secure bank transfer after verification.
+                    </p>
+                    
+                    <button type="submit" class="btn" style="width: 100%; background: var(--gold); color: black; margin-top: 20px;">Complete Purchase (via WhatsApp)</button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        &copy; 2026 VERGE PREMIUM APPAREL. AUTHENTICITY DEFINED.
+    </footer>
+
+    <script>
+        let cart = [];
+
+        // 1. PAGE MANAGEMENT (Smooth Transitions)
+        function showPage(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(p => {
+                p.classList.remove('active-page');
+                p.style.display = 'none';
+            });
+            setTimeout(() => {
+                const active = document.getElementById(pageId);
+                active.style.display = 'block';
+                active.classList.add('active-page');
+                window.scrollTo(0,0);
+            }, 10);
+            if(pageId === 'cart-page') renderCart();
+            if(pageId === 'pdp-page') startAutoSlider();
+        }
+
+        // 2. PRODUCT DETAIL PAGE (PDP) SLIDER LOGIC
+        let sliderIndex = 0;
+        let sliderInterval;
+
+        function moveSlider(direction) {
+            const slider = document.getElementById('slider-images');
+            const totalImages = 3; // Change this if you add more images
+            sliderIndex = (sliderIndex + direction + totalImages) % totalImages;
+            slider.style.transform = `translateX(-${sliderIndex * (100 / totalImages)}%)`;
+            resetAutoSlider(); // Stop auto-slider when manual navigation is used
+        }
+
+        function startAutoSlider() {
+            stopAutoSlider(); // Clear any existing interval
+            sliderInterval = setInterval(() => moveSlider(1), 5000); // Change image every 5 seconds
+        }
+
+        function stopAutoSlider() {
+            clearInterval(sliderInterval);
+        }
+
+        function resetAutoSlider() {
+            stopAutoSlider();
+            // Optional: Restart auto-slider after a longer delay
+            // setTimeout(startAutoSlider, 10000); 
+        }
+
+        // 3. CART LOGIC
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            document.getElementById('cart-count').innerText = cart.length;
+            
+            // Subtle feedback
+            const cartIcon = document.querySelector('.cart-icon-container');
+            cartIcon.style.transform = "scale(1.2)";
+            cartIcon.style.fill = "#c5a059";
+            setTimeout(() => {
+                cartIcon.style.transform = "scale(1)";
+                cartIcon.style.fill = "white";
+            }, 500);
+        }
+
+        function renderCart() {
+            const list = document.getElementById('cart-items-list');
+            const totalDisplay = document.getElementById('cart-total');
+            list.innerHTML = "";
+            let total = 0;
+            if(cart.length === 0) {
+                list.innerHTML = "<tr><td colspan='2' style='text-align:center; padding: 60px; color: #999;'>Your bag is empty.</td></tr>";
+            } else {
+                cart.forEach(item => {
+                    total += item.price;
+                    list.innerHTML += `<tr><td style="letter-spacing:1px;">${item.name}</td><td style="font-weight:bold;">$${item.price}.00</td></tr>`;
+                });
+            }
+            totalDisplay.innerText = total;
+        }
+
+        // 4. WHATSAPP CHECKOUT INTEGRATION
+        function sendWhatsAppOrder() {
+            const name = document.getElementById('cust-name').value;
+            const phone = document.getElementById('cust-phone').value;
+            const address = document.getElementById('cust-address').value;
+            const total = document.getElementById('cart-total').innerText;
+            const whatsappNo = "8826266984";
+
+            // Format Cart Items for Text
+            let itemsText = "";
+            cart.forEach((item, index) => {
+                itemsText += `%0A${index + 1}. ${item.name} - $${item.price}`;
+            });
+
+            // Create WhatsApp Message Body
+            const message = `*NEW VERGE ORDER*%0A------------------%0A*Name:* ${name}%0A*Contact:* ${phone}%0A*Address:* ${address}%0A------------------%0A*Items:*${itemsText}%0A------------------%0A*Order Total:* $${total}%0A%0APlease confirm the payment details for bank transfer.`;
+
+            // Redirect to WhatsApp Link
+            const waLink = `https://wa.me/${whatsappNo}?text=${message}`;
+            window.open(waLink, '_blank').focus();
+        }
+    </script>
+</body>
+</html>
